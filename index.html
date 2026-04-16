@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة تعليم قيادة السيارة</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-area {
+      position: relative;
+      background: linear-gradient(180deg, #020617, #020617 40%, #0b1120);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-panel {
+      background: linear-gradient(180deg, #020617, #020617 40%, #020617);
+      border-left: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .side-panel {
+        border-left: none;
+        border-top: 1px solid rgba(148, 163, 184, 0.3);
+      }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #e5e7eb;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 14px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: block;
+      margin: 0 auto;
+      image-rendering: crisp-edges;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-label {
+      color: #9ca3af;
+      font-size: 0.75rem;
+    }
+
+    .hud-value {
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .controls-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .mode-select {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.18s ease;
+    }
+
+    .mode-btn span.icon {
+      font-size: 0.9rem;
+    }
+
+    .mode-btn.active {
+      background: radial-gradient(circle at top left, #22c55e, #16a34a);
+      color: #022c22;
+      border-color: #4ade80;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+      font-weight: 700;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-1px);
+      border-color: #e5e7eb;
+    }
+
+    .section {
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .section-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #9ca3af;
+    }
+
+    .section-body {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .key-pill {
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #e5e7eb;
+    }
+
+    .key-main {
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .key-sub {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .mobile-controls {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-touch {
+      padding: 10px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.95);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: 0.12s ease;
+    }
+
+    .btn-touch:active {
+      background: #22c55e;
+      color: #022c22;
+      border-color: #4ade80;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.5);
+      transform: scale(0.97);
+    }
+
+    .footer-note {
+      font-size: 0.7rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .gear-indicator {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .gear-indicator span {
+      color: #22c55e;
+    }
+
+    .btn-small {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-small:hover {
+      border-color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- منطقة اللعبة -->
+    <div class="game-area">
+      <div class="header">
+        <div>
+          <div class="title">لعبة تعليم قيادة السيارة الواقعية</div>
+          <div class="subtitle">اختر نوع القير، تحكّم من الجوال أو الكمبيوتر، وتعلّم أساسيات القيادة بشكل ممتع.</div>
+        </div>
+        <div class="badge">نسخة تجريبية</div>
+      </div>
+
+      <div class="hud">
+        <div class="hud-group">
+          <div class="hud-pill">
+            <span class="hud-label">السرعة:</span>
+            <span class="hud-value" id="speedDisplay">0 كم/س</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">الوضع:</span>
+            <span class="hud-value" id="modeDisplay">أوتوماتيك</span>
+          </div>
+        </div>
+        <div class="hud-group">
+          <div class="hud-pill gear-indicator">
+            القير: <span id="gearDisplay">P</span>
+          </div>
+          <button class="btn-small" id="resetBtn">إعادة ضبط المسار</button>
+        </div>
+      </div>
+
+      <canvas id="gameCanvas" width="700" height="380"></canvas>
+
+      <div class="footer-note">
+        استخدم الأسهم ولوحة المفاتيح على الكمبيوتر، أو أزرار اللمس في الأسفل على الجوال.
+      </div>
+    </div>
+
+    <!-- لوحة التحكم والشرح -->
+    <div class="side-panel">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">اختيار نوع السيارة</div>
+          <div class="section-tag">Gear Mode</div>
+        </div>
+        <div class="section-body">
+          اختر نوع القير الذي تريد أن تتدرّب عليه:
+        </div>
+        <div class="mode-select">
+          <button class="mode-btn active" id="autoBtn">
+            <span class="icon">🚗</span>
+            <span>قير أوتوماتيك</span>
+          </button>
+          <button class="mode-btn" id="manualBtn">
+            <span class="icon">🏎️</span>
+            <span>قير عادي (يدوي)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">التحكم من الكمبيوتر</div>
+          <div class="section-tag">Keyboard</div>
+        </div>
+        <div class="section-body">
+          استخدم لوحة المفاتيح للتحكم في السيارة:
+          <div class="keys-grid">
+            <div class="key-pill">
+              <div class="key-main">↑</div>
+              <div class="key-sub">تسارع / بنزين</div>
+            </div>
+            <div class="key-pill">
+              <div class="key-main">↓</div>
+              <div class="key-sub">فرامل / رجوع</div>
+            </div>
+            <div class="key-pill">
+              <div class="key-main">←</div>
+              <div class="key-sub">انعطاف يسار</div>
+            </div>
+            <div class="key-pill">
+              <div class="key-main">→</div>
+              <div class="key-sub">انعطاف يمين</div>
+            </div>
+            <div class="key-pill">
+              <div class="key-main">Space</div>
+              <div class="key-sub">فرامل قوية</div>
+            </div>
+            <div class="key-pill">
+              <div class="key-main">A / Z</div>
+              <div class="key-sub">تغيير القير (يدوي)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">التحكم من الجوال</div>
+          <div class="section-tag">Touch</div>
+        </div>
+        <div class="section-body">
+          اضغط على الأزرار للتحكم في السيارة:
+          <div class="mobile-controls">
+            <div class="btn-touch" data-action="left">يسار</div>
+            <div class="btn-touch" data-action="accelerate">بنزين</div>
+            <div class="btn-touch" data-action="right">يمين</div>
+            <div class="btn-touch" data-action="brake">فرامل</div>
+            <div class="btn-touch" data-action="gearUp">+ قير</div>
+            <div class="btn-touch" data-action="gearDown">- قير</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">نصائح تعليمية</div>
+          <div class="section-tag">Tips</div>
+        </div>
+        <div class="section-body">
+          - حاول التسارع تدريجيًا، لا تضغط البنزين فجأة.<br />
+          - في القير العادي، ارفع القير مع زيادة السرعة، ولا تنسَ تخفيف السرعة قبل المنعطفات.<br />
+          - تخيّل أن الخطوط على الطريق هي مسارك الحقيقي، وحافظ على سيارتك داخل المسار.
+        </div>
+      </div>
+
+      <div class="footer-note">
+        هذا نموذج تعليمي بسيط يمكنك تطويره لاحقًا لإضافة دروس، مراحل، واختبارات حقيقية.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // إعداد الكانفس
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // عناصر الواجهة
+    const speedDisplay = document.getElementById("speedDisplay");
+    const modeDisplay = document.getElementById("modeDisplay");
+    const gearDisplay = document.getElementById("gearDisplay");
+    const autoBtn = document.getElementById("autoBtn");
+    const manualBtn = document.getElementById("manualBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // حالة اللعبة
+    const state = {
+      mode: "auto", // "auto" أو "manual"
+      gear: 0,      // في الأوتوماتيك: 0=P, 1=D, في العادي: 0=Neutral, 1..5
+      maxManualGear: 5,
+      car: {
+        x: canvas.width / 2,
+        y: canvas.height - 80,
+        angle: -Math.PI / 2,
+        speed: 0,
+        maxSpeed: 6,
+        accel: 0.15,
+        friction: 0.05,
+        turnSpeed: 0.04,
+        width: 32,
+        height: 60
+      },
+      keys: {
+        ArrowUp: false,
+        ArrowDown: false,
+        ArrowLeft: false,
+        ArrowRight: false,
+        Space: false
+      },
+      touch: {
+        accelerate: false,
+        brake: false,
+        left: false,
+        right: false
+      }
+    };
+
+    // تحديث عرض القير
+    function updateGearDisplay() {
+      if (state.mode === "auto") {
+        const map = ["P", "D"];
+        gearDisplay.textContent = map[state.gear] || "D";
+      } else {
+        if (state.gear === 0) gearDisplay.textContent = "N";
+        else gearDisplay.textContent = state.gear + "";
+      }
+    }
+
+    // تغيير الوضع
+    function setMode(mode) {
+      state.mode = mode;
+      if (mode === "auto") {
+        autoBtn.classList.add("active");
+        manualBtn.classList.remove("active");
+        modeDisplay.textContent = "أوتوماتيك";
+        state.gear = 0; // P
+      } else {
+        manualBtn.classList.add("active");
+        autoBtn.classList.remove("active");
+        modeDisplay.textContent = "قير عادي";
+        state.gear = 0; // N
+      }
+      updateGearDisplay();
+    }
+
+    autoBtn.addEventListener("click", () => setMode("auto"));
+    manualBtn.addEventListener("click", () => setMode("manual"));
+
+    // إعادة ضبط السيارة
+    resetBtn.addEventListener("click", () => {
+      state.car.x = canvas.width / 2;
+      state.car.y = canvas.height - 80;
+      state.car.angle = -Math.PI / 2;
+      state.car.speed = 0;
+    });
+
+    // التحكم بلوحة المفاتيح
+    window.addEventListener("keydown", (e) => {
+      if (e.code in state.keys) {
+        state.keys[e.code] = true;
+      }
+
+      // تغيير القير في العادي
+      if (state.mode === "manual") {
+        if (e.key === "a" || e.key === "A") {
+          if (state.gear < state.maxManualGear) {
+            state.gear++;
+            updateGearDisplay();
+          }
+        }
+        if (e.key === "z" || e.key === "Z") {
+          if (state.gear > 0) {
+            state.gear--;
+            updateGearDisplay();
+          }
+        }
+      } else {
+        // في الأوتوماتيك: Space لتبديل بين P و D
+        if (e.code === "KeyP") {
+          state.gear = 0;
+          updateGearDisplay();
+        }
+        if (e.code === "KeyD") {
+          state.gear = 1;
+          updateGearDisplay();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code in state.keys) {
+        state.keys[e.code] = false;
+      }
+    });
+
+    // التحكم باللمس للجوال
+    const touchButtons = document.querySelectorAll(".btn-touch");
+    touchButtons.forEach((btn) => {
+      const action = btn.getAttribute("data-action");
+
+      const start = (e) => {
+        e.preventDefault();
+        if (action === "accelerate") state.touch.accelerate = true;
+        if (action === "brake") state.touch.brake = true;
+        if (action === "left") state.touch.left = true;
+        if (action === "right") state.touch.right = true;
+
+        if (action === "gearUp") {
+          if (state.mode === "manual") {
+            if (state.gear < state.maxManualGear) {
+              state.gear++;
+              updateGearDisplay();
+            }
+          } else {
+            state.gear = 1; // D
+            updateGearDisplay();
+          }
+        }
+
+        if (action === "gearDown") {
+          if (state.mode === "manual") {
+            if (state.gear > 0) {
+              state.gear--;
+              updateGearDisplay();
+            }
+          } else {
+            state.gear = 0; // P
+            updateGearDisplay();
+          }
+        }
+      };
+
+      const end = (e) => {
+        e.preventDefault();
+        if (action === "accelerate") state.touch.accelerate = false;
+        if (action === "brake") state.touch.brake = false;
+        if (action === "left") state.touch.left = false;
+        if (action === "right") state.touch.right = false;
+      };
+
+      btn.addEventListener("touchstart", start, { passive: false });
+      btn.addEventListener("touchend", end, { passive: false });
+      btn.addEventListener("mousedown", start);
+      btn.addEventListener("mouseup", end);
+      btn.addEventListener("mouseleave", end);
+    });
+
+    // رسم الطريق
+    function drawTrack() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // خلفية
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#020617");
+      grad.addColorStop(1, "#020617");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // الطريق
+      const roadWidth = w * 0.5;
+      const roadX = (w - roadWidth) / 2;
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(roadX, 0, roadWidth, h);
+
+      // حواف الطريق
+      ctx.strokeStyle = "#6b7280";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(roadX + 4, 0, roadWidth - 8, h);
+
+      // خط متقطع في المنتصف
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([16, 16]);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0);
+      ctx.lineTo(w / 2, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // رسم السيارة
+    function drawCar() {
+      const car = state.car;
+      ctx.save();
+      ctx.translate(car.x, car.y);
+      ctx.rotate(car.angle);
+
+      // جسم السيارة
+      const grd = ctx.createLinearGradient(-car.width / 2, 0, car.width / 2, 0);
+      grd.addColorStop(0, "#22c55e");
+      grd.addColorStop(1, "#16a34a");
+      ctx.fillStyle = grd;
+      ctx.fillRect(-car.width / 2, -car.height / 2, car.width, car.height);
+
+      // زجاج أمامي
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-car.width / 2 + 4, -car.height / 2 + 4, car.width - 8, 14);
+
+      // أضواء أمامية
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-car.width / 2 + 4, -car.height / 2 - 2, 6, 4);
+      ctx.fillRect(car.width / 2 - 10, -car.height / 2 - 2, 6, 4);
+
+      // عجلات
+      ctx.fillStyle = "#020617";
+      const wheelW = 6;
+      const wheelH = 14;
+      // يسار أمام
+      ctx.fillRect(-car.width / 2 - wheelW, -car.height / 2 + 6, wheelW, wheelH);
+      // يسار خلف
+      ctx.fillRect(-car.width / 2 - wheelW, car.height / 2 - wheelH - 6, wheelW, wheelH);
+      // يمين أمام
+      ctx.fillRect(car.width / 2, -car.height / 2 + 6, wheelW, wheelH);
+      // يمين خلف
+      ctx.fillRect(car.width / 2, car.height / 2 - wheelH - 6, wheelW, wheelH);
+
+      ctx.restore();
+    }
+
+    // تحديث الفيزياء
+    function updatePhysics() {
+      const car = state.car;
+
+      // تسارع / فرامل
+      let accelerating = state.keys.ArrowUp || state.touch.accelerate;
+      let braking = state.keys.ArrowDown || state.touch.brake || state.keys.Space;
+
+      // في الأوتوماتيك: لا تتحرك في P
+      if (state.mode === "auto" && state.gear === 0) {
+        accelerating = false;
+        braking = true; // تثبيت
+      }
+
+      // في العادي: لا تتحرك في N
+      if (state.mode === "manual" && state.gear === 0) {
+        accelerating = false;
+      }
+
+      if (accelerating) {
+        let gearFactor = 1;
+        if (state.mode === "manual" && state.gear > 0) {
+          gearFactor = 0.5 + state.gear * 0.2;
+        }
+        if (state.mode === "auto" && state.gear === 1) {
+          gearFactor = 1.1;
+        }
+        car.speed += state.accel * gearFactor;
+      } else if (braking) {
+        car.speed -= state.accel * 1.4;
+      } else {
+        // احتكاك
+        if (car.speed > 0) {
+          car.speed -= state.friction;
+          if (car.speed < 0) car.speed = 0;
+        }
+        if (car.speed < 0) {
+          car.speed += state.friction;
+          if (car.speed > 0) car.speed = 0;
+        }
+      }
+
+      // حدود السرعة
+      if (car.speed > car.maxSpeed) car.speed = car.maxSpeed;
+      if (car.speed < -car.maxSpeed / 2) car.speed = -car.maxSpeed / 2;
+
+      // انعطاف
+      const turningLeft = state.keys.ArrowLeft || state.touch.left;
+      const turningRight = state.keys.ArrowRight || state.touch.right;
+
+      if (Math.abs(car.speed) > 0.2) {
+        if (turningLeft) car.angle -= state.turnSpeed * (car.speed / car.maxSpeed);
+        if (turningRight) car.angle += state.turnSpeed * (car.speed / car.maxSpeed);
+      }
+
+      // حركة
+      car.x += Math.cos(car.angle) * car.speed;
+      car.y += Math.sin(car.angle) * car.speed;
+
+      // حدود الشاشة
+      const margin = 20;
+      if (car.x < margin) car.x = margin;
+      if (car.x > canvas.width - margin) car.x = canvas.width - margin;
+      if (car.y < margin) car.y = margin;
+      if (car.y > canvas.height - margin) car.y = canvas.height - margin;
+
+      // تحديث السرعة في الواجهة (تقريبية)
+      const kmh = Math.max(0, Math.round(Math.abs(car.speed) * 18));
+      speedDisplay.textContent = kmh + " كم/س";
+    }
+
+    // حلقة اللعبة
+    function loop() {
+      drawTrack();
+      updatePhysics();
+      drawCar();
+      requestAnimationFrame(loop);
+    }
+
+    // بدء
+    setMode("auto");
+    updateGearDisplay();
+    loop();
+  </script>
+</body>
+</html>
